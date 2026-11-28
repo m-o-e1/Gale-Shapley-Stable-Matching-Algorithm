@@ -1,0 +1,10 @@
+- Run this in the terminal: python3 --version
+- Run this in the terminal: python3 -m venv venv
+- Activate it: source venv/bin/activate
+- Install the required packages in the terminal: pip install matplotlib pandas
+- Python Interpreter : Press Command + Shift + P. Search for Python: Select Interpreter. Select the interpreter inside your project's venv folder.
+- Open main.py and enter: print("Gale-Shapley Stable Matching Simulator") print("Project setup successful!")
+- In the terminal, run: python main.py
+- Expected output: Gale-Shapley Stable Matching Simulator
+Project setup successful!
+
