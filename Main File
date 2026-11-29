@@ -1,0 +1,30 @@
+
+from participants import generate_participants
+
+
+def main():
+
+    # Generate 20 men and 20 women
+    men, women = generate_participants()
+
+    print("\n====================================")
+    print(" GALE-SHAPLEY STABLE MATCHING")
+    print("====================================")
+
+    print("\nTOTAL PARTICIPANTS")
+    print(f"Men: {len(men)}")
+    print(f"Women: {len(women)}")
+
+    print("\n========== MEN ==========")
+
+    for man in men:
+        print(f"{man['id']} - {man['name']}")
+
+    print("\n========== WOMEN ==========")
+
+    for woman in women:
+        print(f"{woman['id']} - {woman['name']}")
+
+
+if __name__ == "__main__":
+    main()
