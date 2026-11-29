@@ -28,3 +28,64 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+####
+def main():
+
+    # STEP 1: Generate participants
+    men, women = generate_participants()
+
+    print("\n========================================")
+    print(" GALE-SHAPLEY STABLE MATCHING SIMULATOR")
+    print("========================================")
+
+    print("\nPARTICIPANT SUMMARY")
+    print(f"Total Men: {len(men)}")
+    print(f"Total Women: {len(women)}")
+    print(f"Total Participants: {len(men) + len(women)}")
+
+    # STEP 2: Generate randomized preferences
+    men_preferences = generate_preferences(men, women)
+
+    women_preferences = generate_preferences(women, men)
+
+    # STEP 3: Validate preference rankings
+    men_valid = validate_preferences(
+        men_preferences, men, women
+    )
+
+    women_valid = validate_preferences(
+        women_preferences, women, men
+    )
+
+    print("\n========================================")
+    print(" PREFERENCE VALIDATION")
+    print("========================================")
+
+    print(f"Men's Preferences Valid: {men_valid}")
+    print(f"Women's Preferences Valid: {women_valid}")
+
+    if not men_valid or not women_valid:
+        print("ERROR: Preference rankings are invalid.")
+        return
+
+    print("\nAll 40 participants have valid rankings!")
+
+    # STEP 4: Display men's preferences
+    print("\n========================================")
+    print(" MEN'S PREFERENCE RANKINGS")
+    print("========================================")
+
+    display_preferences(men, men_preferences, women)
+
+    # STEP 5: Display women's preferences
+    print("\n========================================")
+    print(" WOMEN'S PREFERENCE RANKINGS")
+    print("========================================")
+
+    display_preferences(women, women_preferences, men)
+
+
+if __name__ == "__main__":
+    main()
+####
