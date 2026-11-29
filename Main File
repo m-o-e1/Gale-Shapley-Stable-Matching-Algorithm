@@ -1,109 +1,3 @@
-from evaluation import (
-    calculate_rankings,
-    check_stability,
-    display_evaluation
-)
-
-from participants import generate_participants
-
-
-def main():
-
-    # Generate 20 men and 20 women
-    men, women = generate_participants()
-
-    print("\n====================================")
-    print(" GALE-SHAPLEY STABLE MATCHING")
-    print("====================================")
-
-    print("\nTOTAL PARTICIPANTS")
-    print(f"Men: {len(men)}")
-    print(f"Women: {len(women)}")
-
-    print("\n========== MEN ==========")
-
-    for man in men:
-        print(f"{man['id']} - {man['name']}")
-
-    print("\n========== WOMEN ==========")
-
-    for woman in women:
-        print(f"{woman['id']} - {woman['name']}")
-
-
-if __name__ == "__main__":
-    main()
-
-from participants import generate_participants
-
-from preferences import (
-    generate_preferences,
-    display_preferences,
-    validate_preferences
-)
-
- ####### preferences
-def main():
-
-    # STEP 1: Generate participants
-    men, women = generate_participants()
-
-    print("\n========================================")
-    print(" GALE-SHAPLEY STABLE MATCHING SIMULATOR")
-    print("========================================")
-
-    print("\nPARTICIPANT SUMMARY")
-    print(f"Total Men: {len(men)}")
-    print(f"Total Women: {len(women)}")
-    print(f"Total Participants: {len(men) + len(women)}")
-
-    # STEP 2: Generate randomized preferences
-    men_preferences = generate_preferences(men, women)
-
-    women_preferences = generate_preferences(women, men)
-
-    # STEP 3: Validate preference rankings
-    men_valid = validate_preferences(
-        men_preferences, men, women
-    )
-
-    women_valid = validate_preferences(
-        women_preferences, women, men
-    )
-
-    print("\n========================================")
-    print(" PREFERENCE VALIDATION")
-    print("========================================")
-
-    print(f"Men's Preferences Valid: {men_valid}")
-    print(f"Women's Preferences Valid: {women_valid}")
-
-    if not men_valid or not women_valid:
-        print("ERROR: Preference rankings are invalid.")
-        return
-
-    print("\nAll 40 participants have valid rankings!")
-
-    # STEP 4: Display men's preferences
-    print("\n========================================")
-    print(" MEN'S PREFERENCE RANKINGS")
-    print("========================================")
-
-    display_preferences(men, men_preferences, women)
-
-    # STEP 5: Display women's preferences
-    print("\n========================================")
-    print(" WOMEN'S PREFERENCE RANKINGS")
-    print("========================================")
-
-    display_preferences(women, women_preferences, men)
-
-
-if __name__ == "__main__":
-    main()
-
-##### algorithm
-
 
 from participants import generate_participants
 
@@ -114,6 +8,18 @@ from preferences import (
 )
 
 from algorithm import gale_shapley
+
+from evaluation import (
+    calculate_rankings,
+    check_stability,
+    display_evaluation
+)
+
+from visualization import (
+    display_matching_graph,
+    display_satisfaction_chart,
+    display_round_proposals
+)
 
 
 def main():
@@ -130,7 +36,6 @@ def main():
 
     # STEP 2: Generate randomized preferences
     men_preferences = generate_preferences(men, women)
-
     women_preferences = generate_preferences(women, men)
 
     # STEP 3: Validate preferences
@@ -151,22 +56,14 @@ def main():
         return
 
     # STEP 4: Display preference rankings
-    print("\n========================================")
-    print(" MEN'S PREFERENCE RANKINGS")
-    print("========================================")
-
+    print("\n========== MEN'S PREFERENCES ==========")
     display_preferences(men, men_preferences, women)
 
-    print("\n========================================")
-    print(" WOMEN'S PREFERENCE RANKINGS")
-    print("========================================")
-
+    print("\n========== WOMEN'S PREFERENCES ==========")
     display_preferences(women, women_preferences, men)
 
     # STEP 5: Run Gale-Shapley
-    print("\n========================================")
-    print(" RUNNING GALE-SHAPLEY ALGORITHM")
-    print("========================================")
+    print("\n========== RUNNING GALE-SHAPLEY ==========")
 
     matches, events, proposal_count, rounds = gale_shapley(
         men,
@@ -175,16 +72,14 @@ def main():
         women_preferences
     )
 
-    # STEP 6: Display algorithm execution
-    print("\nALGORITHM EXECUTION LOG")
+    # STEP 6: Display execution log
+    print("\n========== ALGORITHM EXECUTION LOG ==========")
 
     for event in events:
         print(event)
 
     # STEP 7: Display final matches
-    print("\n========================================")
-    print(" FINAL STABLE MATCHING RESULTS")
-    print("========================================")
+    print("\n========== FINAL STABLE MATCHING ==========")
 
     men_lookup = {
         man["id"]: man["name"] for man in men
@@ -195,25 +90,19 @@ def main():
     }
 
     for man_id, woman_id in matches.items():
-
         print(
             f"{man_id} - {men_lookup[man_id]} "
             f"<--> "
             f"{woman_id} - {women_lookup[woman_id]}"
         )
 
-    # STEP 8: Display statistics
-    print("\n========================================")
-    print(" ALGORITHM STATISTICS")
-    print("========================================")
+    # STEP 8: Display algorithm statistics
+    print("\n========== ALGORITHM STATISTICS ==========")
 
     print(f"Total Participants: {len(men) + len(women)}")
     print(f"Total Matches: {len(matches)}")
     print(f"Total Proposals: {proposal_count}")
     print(f"Total Rounds: {rounds}")
-
-    #### evaluation
-
 
     # STEP 9: Evaluate participant satisfaction
     men_results, women_results = calculate_rankings(
@@ -222,7 +111,7 @@ def main():
         women_preferences
     )
 
-    display_evaluation(
+    statistics = display_evaluation(
         matches,
         men_results,
         women_results
@@ -235,10 +124,7 @@ def main():
         women_preferences
     )
 
-    print("\n========================================")
-    print(" STABILITY VERIFICATION")
-    print("========================================")
-
+    print("\n========== STABILITY VERIFICATION ==========")
     print(f"Blocking Pairs Found: {len(blocking_pairs)}")
 
     if len(blocking_pairs) == 0:
@@ -249,11 +135,21 @@ def main():
         print("\nBlocking Pairs:")
 
         for pair in blocking_pairs:
-            print(
-                f"{pair['man']} and {pair['woman']}"
-            )
+            print(f"{pair['man']} and {pair['woman']}")
 
+    # STEP 11: Display visual results
+    print("\nDisplaying matching visualization...")
 
+    display_matching_graph(
+        men,
+        women,
+        matches,
+        men_results,
+        women_results
+    )
+
+    display_satisfaction_chart(statistics)
+    display_round_proposals(events)
 
 
 if __name__ == "__main__":
