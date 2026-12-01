@@ -1,0 +1,197 @@
+
+import matplotlib.pyplot as plt
+
+
+def display_matching_graph(men, women, matches, men_results, women_results):
+    fig, ax = plt.subplots(figsize=(14, 10))
+
+    # Create vertical positions for each participant.
+    men_positions = {
+        man["id"]: len(men) - 1 - index
+        for index, man in enumerate(men)
+    }
+
+    women_positions = {
+        woman["id"]: len(women) - 1 - index
+        for index, woman in enumerate(women)
+    }
+
+    # Draw a line connecting every matched pair.
+    for man_id, woman_id in matches.items():
+        ax.plot(
+            [0, 1],
+            [men_positions[man_id], women_positions[woman_id]],
+            linewidth=1.5,
+            alpha=0.65
+        )
+
+    # Draw participant positions.
+    ax.scatter(
+        [0] * len(men),
+        [men_positions[man["id"]] for man in men],
+        s=100,
+        zorder=3
+    )
+
+    ax.scatter(
+        [1] * len(women),
+        [women_positions[woman["id"]] for woman in women],
+        s=100,
+        zorder=3
+    )
+
+    # Display men's names.
+    for man in men:
+        y = men_positions[man["id"]]
+        ax.text(
+            -0.05, y,
+            f'{man["id"]} - {man["name"]}',
+            ha="right",
+            va="center",
+            fontsize=9
+        )
+
+    # Display women's names.
+    for woman in women:
+        y = women_positions[woman["id"]]
+        ax.text(
+            1.05, y,
+            f'{woman["id"]} - {woman["name"]}',
+            ha="left",
+            va="center",
+            fontsize=9
+        )
+
+    ax.set_title(
+        "Gale-Shapley Final Stable Matching",
+        fontsize=16
+    )
+
+    ax.set_xlim(-0.65, 1.65)
+    ax.set_ylim(-1, len(men))
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["MEN", "WOMEN"], fontsize=12)
+    ax.set_yticks([])
+    ax.grid(axis="y", alpha=0.2)
+
+    plt.tight_layout()
+    plt.show()
+
+
+def display_satisfaction_chart(statistics):
+    # Chart 1: Average partner ranking.
+    plt.figure(figsize=(8, 5))
+
+    groups = ["Men", "Women"]
+    averages = [
+        statistics["men_average"],
+        statistics["women_average"]
+    ]
+
+    plt.bar(groups, averages)
+    plt.title("Average Partner Preference Ranking")
+    plt.ylabel("Average Ranking (Lower Is Better)")
+    plt.tight_layout()
+    plt.show()
+
+    # Chart 2: First choices and top-three matches.
+    plt.figure(figsize=(9, 5))
+
+    categories = ["First Choice", "Top Three"]
+
+    men_counts = [
+        statistics["men_first_choices"],
+        statistics["men_top_three"]
+    ]
+
+    women_counts = [
+        statistics["women_first_choices"],
+        statistics["women_top_three"]
+    ]
+
+    x = range(len(categories))
+    width = 0.35
+
+    plt.bar(
+        [i - width / 2 for i in x],
+        men_counts,
+        width,
+        label="Men"
+    )
+
+    plt.bar(
+        [i + width / 2 for i in x],
+        women_counts,
+        width,
+        label="Women"
+    )
+
+    plt.xticks(list(x), categories)
+    plt.ylabel("Number of Participants")
+    plt.title("First-Choice and Top-Three Matches")
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+
+
+def display_round_proposals(events):
+
+    round_proposals = {}
+    current_round = None
+
+    for event in events:
+
+        # Detect the beginning of a round.
+        if "ROUND" in event and event.count("=") >= 4:
+
+            round_number = (
+                event.replace("=", "")
+                .replace("ROUND", "")
+                .strip()
+            )
+
+            if round_number.isdigit():
+                current_round = int(round_number)
+                round_proposals[current_round] = 0
+
+        # Count proposals in the current round.
+        elif " proposes to " in event and current_round is not None:
+
+            round_proposals[current_round] += 1
+
+    print("\n========== PROPOSALS PER ROUND ==========")
+
+    if not round_proposals:
+        print("No rounds were detected.")
+        print("Check the algorithm execution log.")
+        return
+
+    for round_number, count in round_proposals.items():
+        print(f"Round {round_number}: {count} proposals")
+
+    plt.figure(figsize=(9, 5))
+
+    rounds = list(round_proposals.keys())
+    proposals = list(round_proposals.values())
+
+    bars = plt.bar(rounds, proposals)
+
+    for bar in bars:
+        height = bar.get_height()
+
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            height,
+            str(int(height)),
+            ha="center",
+            va="bottom"
+        )
+
+    plt.title("Gale-Shapley Proposals Per Round")
+    plt.xlabel("Algorithm Round")
+    plt.ylabel("Number of Proposals")
+    plt.xticks(rounds)
+    plt.ylim(0, max(proposals) + 2)
+    plt.tight_layout()
+    plt.show()
